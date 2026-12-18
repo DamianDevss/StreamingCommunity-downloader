@@ -42,7 +42,7 @@ import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 
-REPOSITORY = "EdoardoFiore/StreamingCommunity-downloader"
+REPOSITORY = "DamianDevss/StreamingCommunity-downloader"
 API = f"https://api.github.com/repos/{REPOSITORY}"
 ROOT = Path(__file__).resolve().parent
 MANIFEST = ROOT / ".update-manifest.json"
