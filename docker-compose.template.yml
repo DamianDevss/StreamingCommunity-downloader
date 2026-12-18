@@ -16,7 +16,7 @@
 
 services:
   web:
-    image: ghcr.io/edoardofiore/streamingcommunity-downloader:latest
+    image: ghcr.io/damiandevss/streamingcommunity-downloader:latest
     # Optional: run as your own user, so downloaded files belong to it instead
     # of root. Both host folders below must be writable by that uid — after a
     # previous run as root, once: chown -R 1000:1000 /srv/scpanel/config
