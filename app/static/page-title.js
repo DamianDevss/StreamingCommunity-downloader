@@ -691,6 +691,12 @@ function _tpRenderEpisodes() {
   }
 
   const wants = !can('DOWNLOAD');
+  const audioBtn = wants ? '' : `
+  <button class="btn btn-sm btn-outline-primary ms-1"
+          data-action="tp:episodeAudio" data-index="${i}"${lock}
+          title="Scarica solo l'audio">
+    <i class="ti ti-music me-1"></i>Solo audio
+  </button>`;
   const rows = _tp.episodes.map((ep, i) => {
     // Only when the source has one. The placeholder means "an image was
     // expected and did not arrive", which is true of a StreamingCommunity
@@ -720,6 +726,10 @@ function _tpRenderEpisodes() {
                 data-action="tp:episode" data-index="${i}"${lock}>
           <i class="ti ${wants ? 'ti-send' : 'ti-download'} me-1"></i>${wants ? 'Richiedi' : 'Scarica'}
         </button>
+                <button class="btn btn-sm ${wants ? 'btn-outline-primary' : 'btn-primary'}"
+                data-action="tp:episode" data-index="${i}"${lock}>
+          <i class="ti ${wants ? 'ti-send' : 'ti-download'} me-1"></i>${wants ? 'Richiedi' : 'Scarica'}
+        </button>${audioBtn}
       </div>`;
   }).join('');
 
@@ -931,10 +941,11 @@ let _epCtx = {};
 
 
 
-async function startEpisodeDownload(epIndex) {
+async function startEpisodeDownload(epIndex, { audioOnly = false } = {}) {
   const { tvId, tvName, slug, year, scheduledAt, token, episodes, currentSeason, audioLangs, subLangs, poster } = _epCtx;
   const ep = episodes[epIndex];
-  const label = `${tvName} S${String(currentSeason).padStart(2,'0')}E${String(ep.n).padStart(2,'0')}`;
+  const label = `${tvName} S${String(currentSeason).padStart(2,'0')}E${String(ep.n).padStart(2,'0')}`
+    + (audioOnly ? ' (solo audio)' : '');
 
   if (!can('DOWNLOAD')) {
     await submitRequest({
@@ -952,13 +963,15 @@ async function startEpisodeDownload(epIndex) {
     tv_id: tvId, eps: episodes, ep_index: epIndex, token,
     tv_name: tvName, season: currentSeason, year,
     audio_languages: audioLangs || ['ita'],
-    subtitle_languages: subLangs || ['ita', 'eng'],
+    subtitle_languages: audioOnly ? [] : (subLangs || ['ita', 'eng']),
   };
+  if (audioOnly) body.audio_only = true;
   if (scheduledAt) body.scheduled_at = scheduledAt;
+
   try {
     await api.post(endpoint, body);
     showToast(scheduledAt ? `Programmato: ${label}` : `In coda: ${label}${await windowNote()}`, 'success');
-  } catch(e) { showToast(errText(e), 'danger'); }
+  } catch (e) { showToast(errText(e), 'danger'); }
 }
 
 const DOWNLOADS_LINK = { label: 'Vai ai download', page: 'downloads' };
